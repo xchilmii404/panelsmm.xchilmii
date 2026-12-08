@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Admin Panel – xchilmii all store</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#ffe4ef;--bg2:#fff0f6;--card:#fff;--ink:#1a1a1a;--field:#fff5f9;--acc:#ff4d94;--acc2:#ffd23f;--acc3:#3ddc97;--muted:#6b5560;--btn:#ff4d94;--btnt:#fff}
+:root[data-theme=dark]{--bg1:#2a0f1c;--bg2:#1a0a12;--card:#2b1420;--ink:#ffe9f2;--field:#3a1b2a;--acc:#ff6aa8;--acc2:#ffd23f;--acc3:#3ddc97;--muted:#c9a3b4;--btn:#ff6aa8;--btnt:#1a1a1a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));padding:20px 16px 90px}
+.wrap{max-width:1040px;margin:0 auto}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:26px;padding:24px 20px;box-shadow:8px 8px 0 var(--ink);margin-bottom:24px}
+.top-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.badge{display:inline-block;background:var(--acc);color:#fff;border:3px solid #1a1a1a;border-radius:999px;padding:6px 18px;font-weight:800;letter-spacing:.08em;box-shadow:3px 3px 0 #1a1a1a;font-size:13px}
+h1{font-size:clamp(22px,5vw,28px);margin:10px 0 6px}
+h2{font-size:18px;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+label{display:block;font-weight:800;letter-spacing:.05em;margin:12px 0 6px;font-size:13px;text-transform:uppercase}
+select,input{width:100%;font:inherit;font-weight:500;color:var(--ink);background:var(--field);border:3px solid var(--ink);border-radius:14px;padding:12px 14px;outline:none}
+select:focus,input:focus{box-shadow:0 0 0 3px var(--acc)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+@media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+button.go{font:inherit;font-weight:800;letter-spacing:.05em;background:var(--btn);color:var(--btnt);border:3px solid #1a1a1a;border-radius:14px;padding:12px 16px;box-shadow:4px 4px 0 #1a1a1a;cursor:pointer;text-transform:uppercase;font-size:12px}
+button.go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #1a1a1a}
+button.go:disabled{opacity:.45;cursor:not-allowed}
+button.sec{background:var(--acc2);color:#1a1a1a}
+button.grn{background:var(--acc3);color:#1a1a1a}
+button.red{background:#ff9ebb;color:#1a1a1a}
+button.ghost{background:var(--field);color:var(--ink)}
+button.sm{padding:8px 12px;font-size:11px;border-radius:10px;box-shadow:2px 2px 0 #1a1a1a}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{flex:1;min-width:150px}
+.tabs button.active{background:var(--ink);color:var(--card)}
+.msg{margin-top:14px;padding:12px 14px;border:3px solid #1a1a1a;border-radius:14px;font-weight:600;display:none;color:#1a1a1a;font-size:14px}
+.msg.ok{display:block;background:#b8f5c8}.msg.err{display:block;background:#ffc2d1}
+.stat-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.stat{background:var(--field);border:3px solid var(--ink);border-radius:16px;padding:12px 14px}
+.stat span{display:block;font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.stat b{font-size:19px;color:var(--acc)}
+.tbl-wrap{overflow-x:auto;border:3px solid var(--ink);border-radius:16px;margin-top:14px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+th,td{padding:10px 12px;border-bottom:2px dashed var(--ink);vertical-align:middle}
+th{background:var(--field);font-weight:800;text-transform:uppercase;font-size:11px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.is-hidden{opacity:.55;background:rgba(255,77,148,.06)}
+.pill{display:inline-block;padding:3px 8px;border:2px solid #1a1a1a;border-radius:999px;font-size:11px;font-weight:800;background:#fff3b0;color:#1a1a1a}
+.pill.custom{background:#b8f5c8}
+.pill.off{background:#ffc2d1}
+.ov-inputs{display:flex;gap:6px;align-items:center;min-width:205px}
+.ov-inputs select{width:95px;padding:8px;font-size:12px;border-radius:10px}
+.ov-inputs input{width:100px;padding:8px;font-size:12px;border-radius:10px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:2px dashed var(--ink);font-size:14px}
+.row:last-child{border-bottom:none}
+#theme{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;background:var(--acc);border:3px solid #1a1a1a;box-shadow:4px 4px 0 #1a1a1a;font-size:24px;cursor:pointer;z-index:10}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Login Card -->
+  <div class="card" id="loginCard">
+    <span class="badge">PRIVATE AREA</span>
+    <h1>🔐 Admin Panel</h1>
+    <p class="sub">Masukkan <code>ADMIN_TOKEN</code> untuk mengelola harga jual, sembunyikan kategori/layanan, branding &amp; pesanan.</p>
+    <form id="loginForm">
+      <label for="tok">🔑 Token Admin</label>
+      <input id="tok" type="password" autocomplete="current-password" placeholder="Masukkan token admin..." required>
+      <button class="go" id="loginBtn" style="width:100%;margin-top:16px">Masuk ke Panel Admin</button>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dash" hidden>
+    <div class="card">
+      <div class="top-bar">
+        <div>
+          <span class="badge">ADMIN DASHBOARD</span>
+          <h1>🛠️ xchilmii all store</h1>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="go grn" id="saveAllBtn">💾 Simpan Semua Perubahan</button>
+          <a href="/" target="_blank" style="text-decoration:none"><button type="button" class="go ghost">🏠 Lihat Toko</button></a>
+          <button type="button" class="go sec" id="logoutBtn">🚪 Keluar</button>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="stat"><span>Saldo FayuPedia</span><b id="statBal">-</b></div>
+        <div class="stat"><span>Layanan Aktif</span><b id="statSvc">-</b></div>
+        <div class="stat"><span>Category Disembunyikan</span><b id="statHidCat">0</b></div>
+        <div class="stat"><span>Layanan Disembunyikan</span><b id="statHidSvc">0</b></div>
+        <div class="stat"><span>Harga Custom</span><b id="statOv">0</b></div>
+      </div>
+      <div class="msg" id="globalMsg"></div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="go active" id="tabPrice">💸 Pricelist &amp; Layanan</button>
+      <button type="button" class="go ghost" id="tabCats">📂 Sembunyikan Category</button>
+      <button type="button" class="go ghost" id="tabBrand">🎨 Teks &amp; Branding</button>
+      <button type="button" class="go ghost" id="tabOrders">📋 Pesanan Masuk</button>
+    </div>
+
+    <!-- TAB 1: PRICELIST & SERVICES -->
+    <div id="secPrice">
+      <div class="card">
+        <h2>📈 Aturan Margin Global (Semua Layanan)</h2>
+        <p class="sub">Berlaku otomatis untuk semua layanan yang memakai mode <b>Global</b>. Harga dihitung per 1.000 kuantitas.</p>
+        <div class="grid2">
+          <div>
+            <label for="gPct">Markup Persentase (%)</label>
+            <input id="gPct" type="number" step="0.1" placeholder="Contoh: 20 (untuk +20%)">
+          </div>
+          <div>
+            <label for="gFlat">Tambah Untung Tetap (Rp / 1000)</label>
+            <input id="gFlat" type="number" step="100" placeholder="Contoh: 2000 (untuk +Rp 2.000)">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <button type="button" class="go grn" onclick="$('saveAllBtn').click()">💾 Simpan Semua Perubahan</button>
+          <button type="button" class="go sec" id="refreshBtn">🔄 Sync Ulang Harga Modal FayuPedia</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📋 Daftar Layanan (Harga &amp; Visibilitas)</h2>
+        <p class="sub">Atur margin per layanan atau klik tombol <b>Tampil / Sembunyi</b> untuk menonaktifkan layanan tertentu dari halaman pembeli.</p>
+        <div class="grid3">
+          <div>
+            <label for="qSearch">🔍 Cari Layanan / ID</label>
+            <input id="qSearch" type="text" placeholder="Ketik nama layanan atau ID...">
+          </div>
+          <div>
+            <label for="qCat">📂 Filter Category</label>
+            <select id="qCat"><option value="">Semua Category</option></select>
+          </div>
+          <div>
+            <label for="qFilter">🏷️ Filter Status</label>
+            <select id="qFilter">
+              <option value="all">Semua Layanan</option>
+              <option value="active">Hanya yang Aktif (Tampil)</option>
+              <option value="hidden">Hanya yang Disembunyikan</option>
+              <option value="custom">Hanya Harga Custom</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>ID</th>
+                <th>Category &amp; Nama Layanan</th>
+                <th>Modal<br><small>(FayuPedia /1k)</small></th>
+                <th>Atur Harga Jual</th>
+                <th>Harga Jual</th>
+                <th>Profit /1k</th>
+              </tr>
+            </thead>
+            <tbody id="svcBody"></tbody>
+          </table>
+        </div>
+        <div id="moreRow" style="text-align:center;margin-top:14px" hidden>
+          <button type="button" class="go ghost" id="showMoreBtn">Tampilkan Lebih Banyak...</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CATEGORIES VISIBILITY -->
+    <div id="secCats" hidden>
+      <div class="card">
+        <div class="top-bar">
+          <div>
+            <h2>📂 Kelola Visibilitas Category</h2>
+            <p class="sub" style="margin:0">Sembunyikan seluruh kategori yang tidak ingin Anda jual agar pilihan kategori di halaman pembeli rapi dan fokus.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="go grn sm" id="showAllCatsBtn">👁️ Tampilkan Semua</button>
+            <button type="button" class="go red sm" id="hideAllCatsBtn">🙈 Sembunyikan Semua</button>
+          </div>
+        </div>
+
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label for="catSearch">🔍 Cari Nama Category</label>
+            <input id="catSearch" type="text" placeholder="Contoh: Instagram, TikTok, YouTube...">
+          </div>
+          <div>
+            <label for="catStatusFlt">🏷️ Filter Status Category</label>
+            <select id="catStatusFlt">
+              <option value="all">Semua Category</option>
+              <option value="active">Hanya Category Aktif</option>
+              <option value="hidden">Hanya Category Disembunyikan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Nama Category</th>
+                <th>Jumlah Layanan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="catBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: BRANDING & TEKS -->
+    <div id="secBrand" hidden>
+      <div class="card">
+        <h2>🎨 Pengaturan Teks &amp; Branding Halaman Utama</h2>
+        <p class="sub">Ubah judul toko, deskripsi banner, dan nomor WhatsApp Customer Service yang tampil di halaman utama pembeli (<code>index.html</code>).</p>
+        <div class="grid2">
+          <div>
+            <label for="bHeroTitle">Judul Utama Banner (Hero)</label>
+            <input id="bHeroTitle" type="text" placeholder="xchilmii all store.">
+          </div>
+          <div>
+            <label for="bCsWa">Nomor WhatsApp CS (Opsional)</label>
+            <input id="bCsWa" type="text" placeholder="Contoh: 081234567890 (kosongkan jika tidak ingin tampil)">
+          </div>
+        </div>
+        <div>
+          <label for="bHeroSub">Subjudul Banner (Hero)</label>
+          <input id="bHeroSub" type="text" placeholder="Suntik followers, likes & views all sosmed cepat & terpercaya.">
+        </div>
+        <div class="grid2">
+          <div>
+            <label for="bCardTitle">Judul Kartu Order</label>
+            <input id="bCardTitle" type="text" placeholder="📱 Layanan Sosial Media">
+          </div>
+          <div>
+            <label for="bCardSub">Subjudul Kartu Order</label>
+            <input id="bCardSub" type="text" placeholder="Instagram, TikTok, YouTube, WhatsApp & Sosmed Lainnya">
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <button type="button" class="go grn" onclick="$('saveAllBtn').click()">💾 Simpan Pengaturan Branding</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ORDERS -->
+    <div id="secOrders" hidden>
+      <div class="card">
+        <div class="top-bar">
+          <div>
+            <h2>📋 Pesanan Masuk (Menunggu Verifikasi Mutasi)</h2>
+            <p class="sub" style="margin:0">Cek mutasi DANA/QRIS sesuai total bayar, lalu klik Setujui untuk meneruskan order ke FayuPedia.</p>
+          </div>
+          <button type="button" class="go sec" id="reloadInvBtn">🔄 Muat Ulang</button>
+        </div>
+        <div class="msg" id="ordMsg"></div>
+        <div id="ilist"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<button id="theme" aria-label="Ganti tema">🌙</button>
+
+<script>
+const API = '/api/proxy';
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+const up = x => Math.ceil(x - 1e-9);
+
+let TOKEN = sessionStorage.getItem('smm_adm_tok') || '';
+let allServices = [];
+let pricing = {
+  global_pct: 0,
+  global_flat: 0,
+  overrides: {},
+  hidden_cats: [],
+  hidden_svcs: [],
+  brand: {}
+};
+let renderLimit = 60;
+
+async function apiCall(action, body = null, queryExtra = '') {
+  const opts = {
+    method: body ? 'POST' : 'GET',
+    headers: { 'X-Admin-Token': TOKEN }
+  };
+  if (body) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  const r = await fetch(`${API}?action=${action}${queryExtra}`, opts);
+  return r.json();
+}
+
+function showMsg(el, text, ok) {
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+  el.textContent = text;
+}
+
+function calcSell(modal, id) {
+  const ov = pricing.overrides[String(id)];
+  if (ov) {
+    if (ov.mode === 'fixed') return Math.max(1, up(ov.val));
+    if (ov.mode === 'flat') return Math.max(1, up(modal + ov.val));
+    if (ov.mode === 'pct') return Math.max(1, up((modal * (100 + ov.val)) / 100));
+  }
+  const pct = Number($('gPct').value) || 0;
+  const flat = Number($('gFlat').value) || 0;
+  return Math.max(1, up((modal * (100 + pct)) / 100 + flat));
+}
+
+function updateStats() {
+  const hidCats = new Set(pricing.hidden_cats);
+  const hidSvcs = new Set(pricing.hidden_svcs);
+  const activeCount = allServices.filter(s => !hidCats.has(s.category) && !hidSvcs.has(String(s.id))).length;
+
+  $('statSvc').textContent = `${activeCount.toLocaleString('id-ID')} / ${allServices.length.toLocaleString('id-ID')}`;
+  $('statHidCat').textContent = hidCats.size.toLocaleString('id-ID');
+  $('statHidSvc').textContent = hidSvcs.size.toLocaleString('id-ID');
+  $('statOv').textContent = Object.keys(pricing.overrides).length.toLocaleString('id-ID');
+}
+
+function renderTable() {
+  const q = $('qSearch').value.trim().toLowerCase();
+  const cat = $('qCat').value;
+  const flt = $('qFilter').value;
+  const hidCats = new Set(pricing.hidden_cats);
+  const hidSvcs = new Set(pricing.hidden_svcs);
+
+  const filtered = allServices.filter(s => {
+    const idStr = String(s.id);
+    const isHidden = hidCats.has(s.category) || hidSvcs.has(idStr);
+    if (cat && s.category !== cat) return false;
+    if (flt === 'active' && isHidden) return false;
+    if (flt === 'hidden' && !isHidden) return false;
+    if (flt === 'custom' && !pricing.overrides[idStr]) return false;
+    if (q && !idStr.includes(q) && !s.name.toLowerCase().includes(q) && !s.category.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const slice = filtered.slice(0, renderLimit);
+  const tbody = $('svcBody');
+  tbody.textContent = '';
+
+  slice.forEach(s => {
+    const idStr = String(s.id);
+    const catHidden = hidCats.has(s.category);
+    const svcHidden = hidSvcs.has(idStr);
+    const isHidden = catHidden || svcHidden;
+    const ov = pricing.overrides[idStr];
+
+    const tr = document.createElement('tr');
+    if (isHidden) tr.className = 'is-hidden';
+
+    // Toggle button
+    const tdVis = document.createElement('td');
+    const visBtn = document.createElement('button');
+    visBtn.type = 'button';
+    visBtn.className = 'go sm ' + (isHidden ? 'red' : 'grn');
+    visBtn.textContent = catHidden ? '🙈 Cat Off' : (svcHidden ? '🙈 Sembunyi' : '👁️ Tampil');
+    visBtn.title = catHidden ? 'Category layanan ini sedang disembunyikan di tab Sembunyikan Category' : 'Klik untuk sembunyikan/tampilkan layanan ini';
+    visBtn.onclick = () => {
+      if (catHidden) {
+        alert('Category "' + s.category + '" sedang disembunyikan. Aktifkan dulu di tab "Sembunyikan Category".');
+        return;
+      }
+      const idx = pricing.hidden_svcs.indexOf(idStr);
+      if (idx >= 0) pricing.hidden_svcs.splice(idx, 1);
+      else pricing.hidden_svcs.push(idStr);
+      updateStats();
+      renderTable();
+    };
+    tdVis.append(visBtn);
+
+    const tdId = document.createElement('td');
+    tdId.innerHTML = `<b>#${s.id}</b>`;
+
+    const tdName = document.createElement('td');
+    tdName.innerHTML = `<span class="pill ${ov ? 'custom' : ''}">${s.category}</span><div style="font-weight:700;margin-top:4px">${s.name}</div><small style="color:var(--muted)">Min ${s.min} · Max ${s.max}</small>`;
+
+    const tdModal = document.createElement('td');
+    tdModal.innerHTML = `<b>${rp(s.modal)}</b>`;
+
+    const tdCtrl = document.createElement('td');
+    const wrap = document.createElement('div');
+    wrap.className = 'ov-inputs';
+
+    const sel = document.createElement('select');
+    [['global', 'Global'], ['pct', '+Persen %'], ['flat', '+Rupiah'], ['fixed', 'Harga Tetap']].forEach(([val, lbl]) => {
+      const opt = new Option(lbl, val);
+      if ((ov ? ov.mode : 'global') === val) opt.selected = true;
+      sel.add(opt);
+    });
+
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.step = 'any';
+    inp.placeholder = 'Nilai';
+    inp.value = ov ? ov.val : '';
+    inp.disabled = !ov;
+
+    const tdSell = document.createElement('td');
+    const tdProf = document.createElement('td');
+
+    const refreshRow = () => {
+      const newSell = calcSell(s.modal, s.id);
+      const newProf = newSell - s.modal;
+      tdSell.innerHTML = `<b style="color:var(--acc);font-size:14px">${rp(newSell)}</b>`;
+      tdProf.innerHTML = `<b style="color:${newProf >= 0 ? '#1b8a4b' : '#d62828'}">${newProf >= 0 ? '+' : ''}${rp(newProf)}</b>`;
+      tdName.querySelector('.pill').className = 'pill ' + (pricing.overrides[idStr] ? 'custom' : '');
+      updateStats();
+    };
+
+    sel.onchange = () => {
+      if (sel.value === 'global') {
+        delete pricing.overrides[idStr];
+        inp.value = '';
+        inp.disabled = true;
+      } else {
+        inp.disabled = false;
+        const val = Number(inp.value) || 0;
+        pricing.overrides[idStr] = { mode: sel.value, val };
+      }
+      refreshRow();
+    };
+
+    inp.oninput = () => {
+      if (sel.value !== 'global') {
+        pricing.overrides[idStr] = { mode: sel.value, val: Number(inp.value) || 0 };
+        refreshRow();
+      }
+    };
+
+    wrap.append(sel, inp);
+    tdCtrl.append(wrap);
+    refreshRow();
+
+    tr.append(tdVis, tdId, tdName, tdModal, tdCtrl, tdSell, tdProf);
+    tbody.append(tr);
+  });
+
+  $('moreRow').hidden = filtered.length <= renderLimit;
+  $('showMoreBtn').textContent = `Tampilkan Lebih Banyak (${slice.length} dari ${filtered.length})...`;
+}
+
+function renderCategories() {
+  const q = $('catSearch').value.trim().toLowerCase();
+  const flt = $('catStatusFlt').value;
+  const hidCats = new Set(pricing.hidden_cats);
+
+  const map = new Map();
+  allServices.forEach(s => {
+    map.set(s.category, (map.get(s.category) || 0) + 1);
+  });
+
+  const tbody = $('catBody');
+  tbody.textContent = '';
+
+  [...map.entries()].forEach(([catName, count]) => {
+    const isHid = hidCats.has(catName);
+    if (flt === 'active' && isHid) return;
+    if (flt === 'hidden' && !isHid) return;
+    if (q && !catName.toLowerCase().includes(q)) return;
+
+    const tr = document.createElement('tr');
+    if (isHid) tr.className = 'is-hidden';
+
+    const tdSt = document.createElement('td');
+    tdSt.innerHTML = isHid
+      ? '<span class="pill off">🙈 Disembunyikan</span>'
+      : '<span class="pill custom">👁️ Aktif</span>';
+
+    const tdName = document.createElement('td');
+    tdName.innerHTML = `<b>${catName}</b>`;
+
+    const tdCnt = document.createElement('td');
+    tdCnt.textContent = `${count} layanan`;
+
+    const tdAct = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'go sm ' + (isHid ? 'grn' : 'red');
+    btn.textContent = isHid ? '👁️ Tampilkan Category' : '🙈 Sembunyikan Category';
+    btn.onclick = () => {
+      const idx = pricing.hidden_cats.indexOf(catName);
+      if (idx >= 0) pricing.hidden_cats.splice(idx, 1);
+      else pricing.hidden_cats.push(catName);
+      updateStats();
+      renderCategories();
+      renderTable();
+    };
+    tdAct.append(btn);
+
+    tr.append(tdSt, tdName, tdCnt, tdAct);
+    tbody.append(tr);
+  });
+}
+
+async function initAdmin(forceRefresh = false) {
+  const [balRes, svcRes] = await Promise.all([
+    apiCall('balance', {}),
+    apiCall('admin_services', null, forceRefresh ? '&refresh=1' : '')
+  ]);
+
+  if (!svcRes.status) {
+    throw new Error(svcRes.msg || 'Token salah atau gagal memuat data.');
+  }
+
+  $('statBal').textContent = balRes.status ? rp(balRes.balance) : 'Gagal cek';
+  pricing = svcRes.pricing || { global_pct: 0, global_flat: 0, overrides: {}, hidden_cats: [], hidden_svcs: [], brand: {} };
+  pricing.hidden_cats = pricing.hidden_cats || [];
+  pricing.hidden_svcs = pricing.hidden_svcs || [];
+  pricing.brand = pricing.brand || {};
+  allServices = svcRes.services || [];
+
+  $('gPct').value = pricing.global_pct || 0;
+  $('gFlat').value = pricing.global_flat || 0;
+
+  $('bHeroTitle').value = pricing.brand.hero_title || 'xchilmii all store.';
+  $('bHeroSub').value = pricing.brand.hero_sub || 'Suntik followers, likes & views all sosmed cepat & terpercaya.';
+  $('bCardTitle').value = pricing.brand.card_title || '📱 Layanan Sosial Media';
+  $('bCardSub').value = pricing.brand.card_sub || 'Instagram, TikTok, YouTube, WhatsApp & Sosmed Lainnya';
+  $('bCsWa').value = pricing.brand.cs_wa || '';
+
+  const cats = [...new Set(allServices.map(s => s.category))];
+  const catSel = $('qCat');
+  catSel.length = 1;
+  cats.forEach(c => catSel.add(new Option(c, c)));
+
+  updateStats();
+  renderTable();
+  renderCategories();
+}
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  TOKEN = $('tok').value.trim();
+  if (!TOKEN) return;
+  $('loginBtn').disabled = true;
+  $('loginMsg').className = 'msg';
+  try {
+    await initAdmin(false);
+    sessionStorage.setItem('smm_adm_tok', TOKEN);
+    $('loginCard').hidden = true;
+    $('dash').hidden = false;
+  } catch (err) {
+    showMsg($('loginMsg'), '❌ ' + err.message, false);
+  }
+  $('loginBtn').disabled = false;
+};
+
+$('logoutBtn').onclick = () => {
+  sessionStorage.removeItem('smm_adm_tok');
+  TOKEN = '';
+  $('dash').hidden = true;
+  $('loginCard').hidden = false;
+  $('tok').value = '';
+};
+
+// Navigation Tabs
+const tabPairs = [
+  ['tabPrice', 'secPrice'],
+  ['tabCats', 'secCats'],
+  ['tabBrand', 'secBrand'],
+  ['tabOrders', 'secOrders']
+];
+tabPairs.forEach(([tId, sId]) => {
+  $(tId).onclick = () => {
+    tabPairs.forEach(([t, s]) => {
+      $(t).classList.toggle('active', t === tId);
+      $(t).classList.toggle('ghost', t !== tId);
+      $(s).hidden = s !== sId;
+    });
+    if (sId === 'secOrders') loadInvoices();
+  };
+});
+
+// Filters & Bulk Category toggles
+['gPct', 'gFlat'].forEach(id => $(id).oninput = () => renderTable());
+['qSearch', 'qCat', 'qFilter'].forEach(id => $(id).oninput = () => { renderLimit = 60; renderTable(); });
+$('showMoreBtn').onclick = () => { renderLimit += 80; renderTable(); };
+['catSearch', 'catStatusFlt'].forEach(id => $(id).oninput = () => renderCategories());
+
+$('showAllCatsBtn').onclick = () => {
+  pricing.hidden_cats = [];
+  updateStats(); renderCategories(); renderTable();
+};
+$('hideAllCatsBtn').onclick = () => {
+  pricing.hidden_cats = [...new Set(allServices.map(s => s.category))];
+  updateStats(); renderCategories(); renderTable();
+};
+
+$('saveAllBtn').onclick = async () => {
+  $('saveAllBtn').disabled = true;
+  const payload = {
+    global_pct: Number($('gPct').value) || 0,
+    global_flat: Number($('gFlat').value) || 0,
+    overrides: pricing.overrides,
+    hidden_cats: pricing.hidden_cats,
+    hidden_svcs: pricing.hidden_svcs,
+    brand: {
+      hero_title: $('bHeroTitle').value.trim(),
+      hero_sub: $('bHeroSub').value.trim(),
+      card_title: $('bCardTitle').value.trim(),
+      card_sub: $('bCardSub').value.trim(),
+      cs_wa: $('bCsWa').value.trim()
+    }
+  };
+  try {
+    const res = await apiCall('admin_pricing_save', payload);
+    if (res.status) showMsg($('globalMsg'), '✅ ' + res.msg + ' Perubahan langsung aktif di halaman utama toko.', true);
+    else showMsg($('globalMsg'), '❌ ' + (res.msg || 'Gagal menyimpan.'), false);
+  } catch (e) {
+    showMsg($('globalMsg'), '❌ Gagal terhubung ke server.', false);
+  }
+  $('saveAllBtn').disabled = false;
+};
+
+$('refreshBtn').onclick = async () => {
+  $('refreshBtn').disabled = true;
+  try {
+    await initAdmin(true);
+    showMsg($('globalMsg'), '✅ Harga modal & daftar layanan terbaru dari FayuPedia berhasil dimuat.', true);
+  } catch (e) {
+    showMsg($('globalMsg'), '❌ ' + e.message, false);
+  }
+  $('refreshBtn').disabled = false;
+};
+
+// Pesanan masuk
+async function loadInvoices(keepMsg = false) {
+  const m = $('ordMsg'), box = $('ilist');
+  box.textContent = '';
+  try {
+    const d = await apiCall('admin_list', {});
+    if (!d.status) { showMsg(m, '❌ ' + (d.msg || 'Gagal memuat pesanan'), false); return; }
+    if (!keepMsg) showMsg(m, '✅ ' + d.invoices.length + ' invoice terakhir dimuat.', true);
+    d.invoices.forEach(v => {
+      const b = document.createElement('div');
+      b.style.cssText = 'border:3px solid var(--ink);border-radius:16px;padding:8px 14px;margin-top:12px;background:var(--field)';
+      const add = (k, t) => {
+        const row = document.createElement('div'); row.className = 'row';
+        const a = document.createElement('span'); a.textContent = k;
+        const c = document.createElement('b'); c.textContent = t;
+        row.append(a, c); b.append(row);
+      };
+      add(v.inv, v.state.toUpperCase());
+      add('Layanan', v.service_name);
+      add('Target', v.target);
+      add('Jumlah', Number(v.quantity).toLocaleString('id-ID'));
+      add('Total Bayar', rp(v.total));
+      if (v.order_id) add('Order ID FayuPedia', '#' + v.order_id);
+
+      if (v.state === 'pending' || v.state === 'expired') {
+        const mk = (txt, act, cls) => {
+          const x = document.createElement('button');
+          x.type = 'button'; x.className = 'go ' + cls;
+          x.style.cssText = 'margin:10px 8px 6px 0;padding:10px 14px';
+          x.textContent = txt;
+          x.onclick = async () => {
+            x.disabled = true;
+            try {
+              const r = await apiCall(act, { inv: v.inv });
+              showMsg(m, (r.status ? '✅ ' : '❌ ') + (r.msg || '') + (r.order ? ' (Order #' + r.order + ')' : ''), r.status);
+            } catch (e) {
+              showMsg(m, '❌ Gagal terhubung.', false);
+            }
+            loadInvoices(true);
+          };
+          return x;
+        };
+        b.append(mk('✅ Setujui & Kirim Order', 'admin_approve', 'grn'), mk('✖ Tolak', 'admin_reject', 'red'));
+      }
+      box.append(b);
+    });
+  } catch (e) {
+    showMsg(m, '❌ Gagal terhubung ke server.', false);
+  }
+}
+$('reloadInvBtn').onclick = () => loadInvoices(false);
+
+if (TOKEN) {
+  $('tok').value = TOKEN;
+  $('loginForm').dispatchEvent(new Event('submit'));
+}
+
+const root = document.documentElement;
+function setTheme(t) { root.dataset.theme = t; $('theme').textContent = t === 'dark' ? '☀️' : '🌙'; try { localStorage.setItem('t', t); } catch (e) {} }
+let saved = null; try { saved = localStorage.getItem('t'); } catch (e) {}
+setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('theme').onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+</script>
+</body>
+</html>
